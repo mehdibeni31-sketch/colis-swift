@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F172A">
+<title>Colis Swift</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+body{margin:0;background:#0F172A;color:#F8FAFC;font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif}
+.w{max-width:480px;margin:0 auto;padding:32px 16px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+img{width:72px;height:72px;border-radius:16px}
+h1{margin:0;font-size:28px}
+p{margin:0;color:#CBD5E1}
+.b{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 22px;border-radius:14px;border:0;background:#4ADE80;color:#052E16;font:800 17px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.b2{background:#1E293B;color:#F8FAFC;border:1px solid #334155}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+  <img src="icon-512.png" alt="">
+  <h1>Colis Swift</h1>
+  <p id="msg">Ouverture de vos colis…</p>
+  <button class="b" id="inst" hidden>Installer l'application</button>
+  <a class="b b2" id="go" href="#">Ouvrir mes colis</a>
+  <p id="aide" hidden>Si le bouton « Installer » n'apparaît pas : menu ⋮ de Chrome → « Installer l'application » (ou « Ajouter à l'écran d'accueil » puis « Installer »).</p>
+</div>
+<script>
+{
+  // Lien de la page « Colis Swift en direct » (privée : elle demande votre compte Google).
+  const PAGE = 'https://script.google.com/macros/s/AKfycbxPNnEVRHnzPGxYY1n-cg-EuKAWB5C6-PGvHjzOP-0LTeeMcRKOhWykXm0tqd6sGj5_/exec';
+  document.getElementById('go').href = PAGE;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const app = matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app');
+  if (app) {
+    location.replace(PAGE);
+  } else {
+    document.getElementById('msg').textContent = 'Installez cette petite application : elle ouvrira vos colis dans sa propre fenêtre, avec son icône.';
+    document.getElementById('aide').hidden = false;
+    let evt = null;
+    const b = document.getElementById('inst');
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); evt = e; b.hidden = false; });
+    b.addEventListener('click', async () => { if (!evt) return; evt.prompt(); await evt.userChoice; evt = null; b.hidden = true; });
+  }
+}
+</script>
+</body>
+</html>
